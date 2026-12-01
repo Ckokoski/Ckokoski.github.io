@@ -8,6 +8,7 @@
  *      The board shows the ones that are checked there, and you can change which ones on the board.
  * It also gets the weather from Open-Meteo, which is free and needs no account.
  * It also passes "sleep" and "wake" from your phone to the wall.
+ * It keeps the check and X marks from the quote and word card in a "Votes" tab of the notes sheet.
  * It does not read your email, Google Photos or any other Drive file.
  *
  * Nothing is sent back without the connection code that setup() makes.
@@ -53,6 +54,7 @@ function doGet(e) {
     else if (p.action === 'add') out = addNote_(p);
     else if (p.action === 'done') out = doneNote_(p.id);
     else if (p.action === 'cmd') out = cmd_(p.c);
+    else if (p.action === 'vote') out = vote_(p);
     else out = all_();
   } catch (err) {
     out = { ok: false, error: 'server', detail: String(err && err.message || err).slice(0, 160) };
@@ -124,19 +126,33 @@ function cmd_(c) {
   return { ok: true, now: Date.now(), cmd: JSON.parse(v) };
 }
 
-/** Open-Meteo: free, no key. Kept for 15 minutes. */
+/** Open-Meteo: free, no key. Kept for 15 minutes.
+    If the weather service has a hiccup, it tries once more, then sends the last good forecast. */
 function weather_() {
-  var cache = CacheService.getScriptCache(), hit = cache.get('wx');
+  var cache = CacheService.getScriptCache(), hit = cache.get('wx'), res = null, wx;
   if (hit) return JSON.parse(hit);
   var url = 'https://api.open-meteo.com/v1/forecast?latitude=' + PROPS.getProperty('LAT') + '&longitude=' + PROPS.getProperty('LON') +
     '&current=temperature_2m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min' +
     '&temperature_unit=fahrenheit&timezone=America%2FNew_York&forecast_days=4';
-  var r = JSON.parse(UrlFetchApp.fetch(url).getContentText());
-  var wx = { now: { t: Math.round(r.current.temperature_2m), code: r.current.weather_code }, days: [] };
+  for (var tries = 0; tries < 2 && !res; tries++) {
+    if (tries) Utilities.sleep(1000);
+    try { res = UrlFetchApp.fetch(url, { muteHttpExceptions: true }); } catch (err) { res = null; }
+    if (res && res.getResponseCode() !== 200) res = null;
+  }
+  if (!res) {
+    var last = PROPS.getProperty('WX_LAST');
+    if (!last) throw new Error('The weather service did not answer. Trying again soon.');
+    wx = JSON.parse(last); wx.old = true;
+    cache.put('wx', JSON.stringify(wx), 300);
+    return wx;
+  }
+  var r = JSON.parse(res.getContentText());
+  wx = { at: Date.now(), now: { t: Math.round(r.current.temperature_2m), code: r.current.weather_code }, days: [] };
   for (var i = 0; i < r.daily.time.length; i++) {
     wx.days.push({ d: r.daily.time[i], hi: Math.round(r.daily.temperature_2m_max[i]), lo: Math.round(r.daily.temperature_2m_min[i]), code: r.daily.weather_code[i] });
   }
   cache.put('wx', JSON.stringify(wx), 900);
+  try { PROPS.setProperty('WX_LAST', JSON.stringify(wx)); } catch (err) {}
   return wx;
 }
 
@@ -169,6 +185,32 @@ function doneNote_(id) {
     if (String(rows[i][0]) === String(id)) { sh.getRange(i + 1, 6).setValue(new Date()); break; }
   }
   return { ok: true, notes: notes_() };
+}
+
+/** Check and X marks from the quote and word card, one row per quote or word, in a "Votes" tab.
+    A second tap that takes a mark away removes its row. */
+function vote_(p) {
+  var kind = p.k === 'w' ? 'word' : 'quote', v = parseInt(p.v, 10);
+  var text = String(p.x || '').replace(/\s+/g, ' ').trim().slice(0, 300);
+  var by = String(p.b || '').replace(/\s+/g, ' ').trim().slice(0, 200);
+  if (!text) return { ok: false, error: 'empty' };
+  var mark = v === 1 ? 'like' : v === -1 ? 'skip' : '';
+  var lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    var ss = SpreadsheetApp.openById(PROPS.getProperty('NOTES_SHEET_ID')), sh = ss.getSheetByName('Votes');
+    if (!sh) { sh = ss.insertSheet('Votes', ss.getNumSheets()); sh.appendRow(['when', 'kind', 'vote', 'text', 'by or meaning']); }
+    var rows = sh.getDataRange().getValues();
+    for (var i = rows.length - 1; i >= 1; i--) {
+      if (String(rows[i][1]) === kind && String(rows[i][3]).replace(/^'/, '') === text) {
+        if (mark) sh.getRange(i + 1, 1, 1, 3).setValues([[new Date(), kind, mark]]);
+        else sh.deleteRow(i + 1);
+        return { ok: true, voted: true };
+      }
+    }
+    if (mark) sh.appendRow([new Date(), kind, mark, safeCell_(text), safeCell_(by)]);
+  } finally { lock.releaseLock(); }
+  return { ok: true, voted: true };
 }
 
 /** Photos: list the folder's pictures (checked every 10 minutes), send one smaller copy at a time. */

@@ -66,6 +66,19 @@ body.preview #tabs{bottom:56px}
 .qd,.cw{word-wrap:break-word;overflow-wrap:break-word}
 .cw{font-size:1.5em;font-weight:600;margin-top:.6em;color:#e8e1f7}
 body.night .qcard.on{opacity:.75}
+.qcard{padding-bottom:4.6em}
+.vote{position:absolute;right:4%;bottom:4%;z-index:2;white-space:nowrap}
+.vote button{display:inline-block;width:3.4em;height:3.4em;margin-left:.9em;padding:0;border:3px solid;border-radius:50%;background:rgba(0,0,0,.28);font-size:1em;cursor:pointer;vertical-align:middle;-webkit-tap-highlight-color:transparent}
+.vote svg{display:block;width:58%;height:58%;margin:auto}
+.vote .vy{border-color:#4cc97a;color:#4cc97a}
+.vote .vy.on{background:#2f9e5b;border-color:#2f9e5b;color:#fff}
+.vote .vn{border-color:#ef7272;color:#ef7272}
+.vmsg{position:absolute;left:8%;right:10em;bottom:5.5%;margin:0;font-size:1em;line-height:1.3;color:#e8e1f7}
+.vmsg .vun{margin-left:.6em;padding:.25em .8em;border:2px solid #f4b03e;border-radius:.5em;background:none;color:#f4b03e;font-size:1em;cursor:pointer}
+#fsVote{display:none}
+body.fs-photos.cardon #fsVote{display:block}
+body.fs-photos #qCard .vote,body.fs-photos #qCard .vmsg{display:none}
+#fsVote .vote,#fsVote .vmsg{font-size:1.1em}
 .cap{position:absolute;left:0;right:0;bottom:0;padding:.6em 1em;font-size:.8em;color:#fff;background:rgba(20,15,35,.45)}
 .cap:empty{display:none}
 .time{font-weight:300;font-size:4.6em;line-height:1;letter-spacing:-.02em;white-space:nowrap}
@@ -378,7 +391,7 @@ body.lite .fcd{color:#000}
       <div class="g-quote" id="qBox"><p class="qt" id="qText"></p><p class="qw" id="qWho"></p><p class="qd" id="qWord"><b id="qW"></b> <span id="qM"></span></p></div>
       <div class="g-foot"><span class="camon hidden" id="camOn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8a2 2 0 0 1 2-2h2l1.5-2h7L17 6h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="3.5"/></svg>Motion wake on</span><span class="credit" id="credit"></span><span class="status" id="status"></span></div>
     </div>
-    <div class="h-photo" id="photo"><div class="slide" id="sA"><i class="hl"></i><i class="hr"></i></div><div class="slide" id="sB"><i class="hl"></i><i class="hr"></i></div><div class="qcard" id="qCard" aria-live="polite"><p class="ck" id="ckL"></p><p class="cq" id="ckT"></p><p class="cw" id="ckW"></p></div><div class="cap" id="cap"></div></div>
+    <div class="h-photo" id="photo"><div class="slide" id="sA"><i class="hl"></i><i class="hr"></i></div><div class="slide" id="sB"><i class="hl"></i><i class="hr"></i></div><div class="qcard" id="qCard" aria-live="polite"><p class="ck" id="ckL"></p><p class="cq" id="ckT"></p><p class="cw" id="ckW"></p><div class="vote"><button type="button" class="vy" aria-label="I like this one"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12.5l5 5 10-11" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button type="button" class="vn" aria-label="Skip this one"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/></svg></button></div><p class="vmsg"><span class="vtx"></span><button type="button" class="vun hidden">Undo</button></p></div><div class="cap" id="cap"></div></div>
   </div>
   <div class="view v-cal" id="vCal">
     <div class="cal-main">
@@ -404,6 +417,7 @@ body.lite .fcd{color:#000}
 <div id="fs" role="button" aria-label="Full screen. Tap for options.">
   <div class="fx-clock" id="fsClock"><div class="fcw"><div class="fct"><span id="fHm"></span><span class="fap" id="fAp"></span></div><div class="fcd" id="fDate"></div></div></div>
   <div class="fx-note" id="fsNote"><div class="fnw" id="fnWrap"><div class="fnt" id="fnText"></div><div class="fnb" id="fnBy"></div></div></div>
+  <div id="fsVote"><div class="vote"><button type="button" class="vy" aria-label="I like this one"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12.5l5 5 10-11" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button type="button" class="vn" aria-label="Skip this one"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/></svg></button></div><p class="vmsg"><span class="vtx"></span><button type="button" class="vun hidden">Undo</button></p></div>
   <div class="fs-bar hidden" id="fsBar"><button type="button" id="fsChange">Change</button><button type="button" id="fsExit">Exit full screen</button></div>
 </div>
 <div class="toast hidden" id="toast" role="status"></div>
@@ -1239,7 +1253,7 @@ body.lite .fcd{color:#000}
   var store = getStore();
   /* The family's private Google script. Set once after it is deployed. The connection code typed on each device is the key. */
   var DATA_URL = 'https://script.google.com/macros/s/AKfycbxqVkEpddd9eCfhL9rWEPUefuqfVXv-jJ2Llsy24kFEyyeLHqJTXgEAq7UrskG1TM3v/exec';
-  var BUILD = '2026-11-27a';
+  var BUILD = '2026-12-01a';
   var cfg = {}, live = false;
   var st = { events: [], weather: null, notes: [], photos: 0, pi: 0, front: 0, night: null, lastMin: -1, lastDay: -1, seq: 0, color: 'black', started: false,
     pcache: {}, porder: [],
@@ -1429,16 +1443,25 @@ body.lite .fcd{color:#000}
     return '<svg viewBox="0 0 24 24" aria-hidden="true">' + g + '</svg>';
   }
 
+  /* Which forecast day is today (-1 when the saved weather is too old to use) */
+  function wxDay(w) {
+    var n = new Date(), key = n.getFullYear() + '-' + pad(n.getMonth() + 1) + '-' + pad(n.getDate()), i;
+    if (!w || !w.days || !w.days.length) return w && w.now && !w.old ? 0 : -1;
+    for (i = 0; i < w.days.length; i++) if (String(w.days[i].d) === key) return i;
+    return -1;
+  }
   function renderWeather() {
-    var w = st.weather, box = $('wxNow'), days = $('wxDays'), i, d, p, dt, cell, ic, big, t0;
+    var w = st.weather, box = $('wxNow'), days = $('wxDays'), i, d, p, dt, cell, ic, big, t0, ti = wxDay(w), old;
     box.innerHTML = ''; days.innerHTML = '';
-    if (!w || !w.now) return;
-    big = el('div', 'wnow'); big.innerHTML = icon(w.now.code);
-    big.appendChild(el('span', 't', Math.round(w.now.t) + '°'));
+    if (!w || !w.now || ti < 0) return;
+    t0 = w.days && w.days[ti];
+    /* Right-now numbers older than 3 hours: show today's forecast instead */
+    old = !!t0 && (w.old || !w.at || Date.now() - w.at > 3 * 36e5);
+    big = el('div', 'wnow'); big.innerHTML = icon(old ? t0.code : w.now.code);
+    big.appendChild(el('span', 't', Math.round(old ? t0.hi : w.now.t) + '°'));
     box.appendChild(big);
-    t0 = w.days && w.days[0];
-    box.appendChild(el('div', 'd', wxText(w.now.code) + (t0 ? ' · High ' + Math.round(t0.hi) + '°, low ' + Math.round(t0.lo) + '°' : '')));
-    for (i = 1; w.days && i < w.days.length && i < 4; i++) {
+    box.appendChild(el('div', 'd', (old ? 'Today: ' + wxText(t0.code) : wxText(w.now.code)) + (t0 ? ' · High ' + Math.round(t0.hi) + '°, low ' + Math.round(t0.lo) + '°' : '')));
+    for (i = ti + 1; w.days && i < w.days.length && i < ti + 4; i++) {
       d = w.days[i]; p = String(d.d).split('-'); dt = new Date(+p[0], p[1] - 1, +p[2]);
       cell = el('div', 'wd');
       cell.appendChild(el('div', 'wn', DAY[dt.getDay()].slice(0, 3)));
@@ -1767,7 +1790,7 @@ body.lite .fcd{color:#000}
     var now = new Date();
     var doy = Math.floor((Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) - Date.UTC(now.getFullYear(), 0, 0)) / 864e5);
     if (!live && cfg.day) doy = +cfg.day || doy; /* preview a given day: #day=150 */
-    var q = Q[doy % Q.length], w = W[doy % W.length];
+    var q = pick(Q, 'q', doy), w = pick(W, 'w', doy);
     st.q = q; st.w = w;
     $('qText').textContent = '“' + q[0] + '”';
     $('qWho').textContent = q[1];
@@ -2014,17 +2037,100 @@ body.lite .fcd{color:#000}
     nextPhoto();
   }
   function showCard() {
-    var c = $('qCard'), t = $('ckT'), word = (st.cn = (st.cn || 0) + 1) % 2 === 0, s;
+    st.cn = (st.cn || 0) + 1; st.cardWord = st.cn % 2 === 0;
+    voteMsg('');
+    add($('qCard'), 'on'); add(body, 'cardon');
+    fillCard();
+  }
+  function fillCard() {
+    var c = $('qCard'), t = $('ckT'), word = st.cardWord, s, it = word ? st.w : st.q, b = cls('vy'), i;
+    if (!it) return;
     $('ckL').textContent = word ? 'Word of the day' : 'Quote of the day';
-    t.textContent = word ? st.w[0] : '“' + st.q[0] + '”';
-    $('ckW').textContent = word ? st.w[1] : st.q[1];
+    t.textContent = word ? it[0] : '“' + it[0] + '”';
+    $('ckW').textContent = it[1];
     tog(t, 'word', word);
-    add(c, 'on');
+    for (i = 0; i < b.length; i++) tog(b[i], 'on', voteOf(word ? 'w' : 'q', it) === 1);
     /* Shrink long quotes until they fit */
     s = word ? 4.4 : 3; t.style.fontSize = '';
     while ((c.scrollHeight > c.clientHeight + 1 || t.scrollWidth > t.clientWidth + 1) && s > 0.6) { s -= 0.1; t.style.fontSize = s.toFixed(2) + 'em'; }
   }
-  function hideCard() { rem($('qCard'), 'on'); }
+
+  /* Check and X on the quote and word card. An X swaps it right away and it never comes back on this board.
+     A check keeps it as a favorite. Votes are also saved to a Votes tab in the notes sheet, so the lists can be improved. */
+  function cls(c) { return document.getElementsByClassName(c); }
+  function votes() {
+    if (!st.votes) { st.votes = sget('fw_votes') || {}; if (!st.votes.q) st.votes.q = {}; if (!st.votes.w) st.votes.w = {}; }
+    return st.votes;
+  }
+  function voteOf(k, it) { return (it && votes()[k][it[0]]) || 0; }
+  function pick(list, k, doy) {
+    var vs = votes()[k], liked = [], n = list.length, i, it;
+    /* Once there are 7 favorites, every third day brings one back */
+    if (doy % 3 === 0) {
+      for (i = 0; i < n; i++) if (vs[list[i][0]] === 1) liked.push(list[i]);
+      if (liked.length >= 7) return liked[Math.floor(doy / 3) % liked.length];
+    }
+    /* Skip any with an X. Steps of 37 reach every item and keep a swap far from tomorrow's pick. */
+    for (i = 0; i < n; i++) { it = list[(doy + i * 37) % n]; if (vs[it[0]] !== -1) return it; }
+    return list[doy % n];
+  }
+  function vote(v) {
+    var word = st.cardWord, k = word ? 'w' : 'q', it = word ? st.w : st.q, vs = votes()[k], old;
+    if (!it || !has($('qCard'), 'on')) return;
+    old = vs[it[0]] || 0;
+    if (v === 1 && old === 1) v = 0; /* a second check takes the like away */
+    if (v) vs[it[0]] = v; else delete vs[it[0]];
+    sset('fw_votes', st.votes);
+    queueVote(k, v, it);
+    st.lastVote = v === -1 ? { k: k, it: it } : null;
+    if (v === -1) renderQuote();
+    fillCard();
+    voteMsg(v === 1 ? 'Liked. It will come back now and then.' : v === -1 ? (word ? 'Skipped. Here is a new word.' : 'Skipped. Here is a new quote.') : 'Like taken off.', v === -1);
+    /* Keep the card up a while longer after a tap */
+    st.pt += (7 - st.pt % 9 + 9) % 9;
+  }
+  function undoVote() {
+    var lv = st.lastVote;
+    if (!lv) return;
+    delete votes()[lv.k][lv.it[0]];
+    sset('fw_votes', st.votes);
+    queueVote(lv.k, 0, lv.it);
+    st.lastVote = null;
+    renderQuote(); fillCard();
+    voteMsg('Undone. It is back.');
+  }
+  function voteMsg(text, undo) {
+    var t = cls('vtx'), u = cls('vun'), i;
+    for (i = 0; i < t.length; i++) t[i].textContent = text;
+    for (i = 0; i < u.length; i++) tog(u[i], 'hidden', !undo);
+    clearTimeout(st.vmT);
+    if (text) st.vmT = setTimeout(function () { voteMsg(''); }, undo ? 10000 : 5000);
+  }
+  function queueVote(k, v, it) {
+    var q = sget('fw_vq') || [], i;
+    for (i = q.length - 1; i >= 0; i--) if (q[i].k === k && q[i].x === it[0]) q.splice(i, 1);
+    q.push({ k: k, v: v, x: it[0], b: it[1] });
+    if (q.length > 300) q = q.slice(q.length - 300);
+    sset('fw_vq', q);
+    sendVotes();
+  }
+  function sendVotes() {
+    var q = sget('fw_vq') || [], it;
+    if (!q.length || st.vsending || !live || Date.now() < (sget('fw_vhold') || 0)) return;
+    it = q[0]; st.vsending = true;
+    jsonp({ action: 'vote', k: it.k, v: it.v, x: it.x, b: it.b }, function (err, d) {
+      var q2;
+      st.vsending = false;
+      if (err || !d) return; /* offline: tried again after the next data load */
+      /* An older Google script doesn't know votes yet. They wait on the tablet and are tried again in 3 hours. */
+      if (!d.voted) { sset('fw_vhold', Date.now() + 3 * 36e5); return; }
+      q2 = sget('fw_vq') || [];
+      if (q2.length && q2[0].k === it.k && q2[0].x === it.x && q2[0].v === it.v) q2.shift();
+      sset('fw_vq', q2);
+      if (q2.length) setTimeout(sendVotes, 1500);
+    });
+  }
+  function hideCard() { rem($('qCard'), 'on'); rem(body, 'cardon'); }
 
   /* Data from the private Google script (JSONP works on old browsers) */
   function jsonp(params, cb, nokey) {
@@ -2059,16 +2165,23 @@ body.lite .fcd{color:#000}
     jsonp({ action: 'all' }, function (err, d) {
       if (err || !d || !d.ok) { $('status').textContent = d && d.error === 'key' ? 'Display key not accepted' : 'Offline, retrying'; return; }
       /* The script says which part failed (calendar, notes, photos, weather) */
-      var pr = d.problems || [], i;
+      var pr = d.problems || [], i, msg = '';
+      /* Weather: keep the last good forecast when the weather service has a hiccup */
+      if (d.weather) { st.weather = d.weather; if (!st.weather.at && !st.weather.old) st.weather.at = Date.now(); }
       st.pprob = '';
-      for (i = 0; i < pr.length; i++) if (/^photos/.test(pr[i])) st.pprob = String(pr[i]).replace(/^photos: /, '').slice(0, 90);
-      $('status').textContent = pr.length ? 'Google problem: ' + String(pr[0]).slice(0, 90) : '';
+      for (i = 0; i < pr.length; i++) {
+        if (/^photos/.test(pr[i])) st.pprob = String(pr[i]).replace(/^photos: /, '').slice(0, 90);
+        if (/^weather/.test(pr[i])) { if (!msg && wxDay(st.weather) < 0) msg = 'Weather service is down. Trying again soon.'; }
+        else if (!msg) msg = 'Google problem: ' + String(pr[i]).slice(0, 90);
+      }
+      $('status').textContent = msg;
       if ((d.photos || 0) !== st.photos) { st.pcache = {}; st.porder = []; }
       st.allEv = d.events || []; st.cals = d.cals && d.cals.length ? d.cals : null; filterEvents();
-      st.weather = d.weather || null; st.notes = d.notes || []; st.photos = d.photos || 0;
+      st.notes = d.notes || []; st.photos = d.photos || 0;
       sset('fw_last', { events: st.allEv, cals: st.cals, weather: st.weather, notes: st.notes, photos: st.photos });
       renderAll();
       if (!st.started) { st.started = true; nextPhoto(); }
+      sendVotes();
     });
   }
 
@@ -2289,7 +2402,7 @@ body.lite .fcd{color:#000}
       if (st.lastDay !== -1) st.selDay = dayStart(now.getTime());
       st.lastDay = now.getDate(); renderQuote(); renderCal();
     }
-    if (m % 5 === 0) { renderNext(); if (st.view === 'cal') renderCal(); if (st.view === 'notes') renderNotes(); }
+    if (m % 5 === 0) { renderWeather(); renderNext(); if (st.view === 'cal') renderCal(); if (st.view === 'notes') renderNotes(); }
   }
 
   function touched() { st.touch = Date.now(); }
@@ -2321,6 +2434,12 @@ body.lite .fcd{color:#000}
     $('connForm').onsubmit = submitConn;
     $('conn').onclick = function (e) { e = e || window.event; if ((e.target || e.srcElement) === this && !has(body, 'phone')) closeAll(); };
     $('fs').onclick = fsTap;
+    (function () {
+      var y = cls('vy'), n = cls('vn'), u = cls('vun'), j;
+      for (j = 0; j < y.length; j++) y[j].onclick = function (e) { stop(e); vote(1); };
+      for (j = 0; j < n.length; j++) n[j].onclick = function (e) { stop(e); vote(-1); };
+      for (j = 0; j < u.length; j++) u[j].onclick = function (e) { stop(e); undoVote(); };
+    })();
     $('fsExit').onclick = function (e) { stop(e); exitFs(); };
     $('fsChange').onclick = function (e) { stop(e); add($('fsBar'), 'hidden'); rem($('fsPick'), 'hidden'); };
     $('nBig').onclick = function () { enterFs('note', st.menuId); };
